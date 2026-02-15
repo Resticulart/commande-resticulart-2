@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Resticul'Art</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        header h1 {
+            color: #fff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            color: #fff;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #ff6b35;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #4caf50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .menu-item {
+            background: #2a2a2a;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.2);
+        }
+
+        .menu-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-bottom: 3px solid #ff6b35;
+        }
+
+        .menu-item-content {
+            padding: 20px;
+        }
+
+        .menu-item h3 {
+            color: #ff6b35;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .menu-item p {
+            color: #b0b0b0;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .price {
+            color: #4caf50;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1a1a1a;
+            padding: 8px 12px;
+            border-radius: 25px;
+        }
+
+        .btn-qty {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-qty:hover {
+            background: #f7931e;
+            transform: scale(1.1);
+        }
+
+        .qty-display {
+            min-width: 30px;
+            text-align: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .btn-add:hover {
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            transform: scale(1.05);
+        }
+
+        .cart-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            padding: 18px 25px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.4);
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .cart-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 30px rgba(255, 107, 53, 0.6);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #4caf50;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #2a2a2a;
+            max-width: 600px;
+            margin: 50px auto;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.3);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            color: #ff6b35;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #f7931e;
+            transform: rotate(90deg);
+        }
+
+        .modal h2 {
+            color: #ff6b35;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        .cart-item {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item h4 {
+            color: #ff6b35;
+            margin-bottom: 5px;
+        }
+
+        .cart-item p {
+            color: #b0b0b0;
+            font-size: 0.9em;
+        }
+
+        .btn-remove {
+            background: #e53935;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-remove:hover {
+            background: #c62828;
+        }
+
+        .cart-total {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .cart-total h3 {
+            color: #4caf50;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ff6b35;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #3a3a3a;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            font-size: 1em;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .btn-order {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn-order:hover {
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            transform: scale(1.05);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #b0b0b0;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-float {
+                bottom: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Resticul'Art</h1>
+            <p>Menu Digital - Commandez en toute simplicité</p>
+        </header>
+
+        <!-- ENTRÉES -->
+        <h2 class="section-title">🥗 Les Entrées</h2>
+        <div class="menu-grid" id="entrees">
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/351b14cf-9129-422f-82c4-e2991e119db0?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=f8fRoDNpGx1fxLOrN8Z1KHOoXA4agvJMNRSYxzdFfJ8%3D" alt="Salade de crevettes à l'avocat">
+                <div class="menu-item-content">
+                    <h3>Salade de Crevettes à l'Avocat</h3>
+                    <p>Des crevettes grillées, de l'avocat fondant et une vinaigrette légère au citron vert</p>
+                    <div class="price">6 500 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'Salade de Crevettes à l\'Avocat', 6500)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/228cd5a4-0b32-41a0-8aef-52a744d48e67?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=toF8ymW4PAOHsQipEhuvAGJh9G1GjDA5DXhaW62FoUM%3D" alt="Brochettes de poulet à la menthe">
+                <div class="menu-item-content">
+                    <h3>Brochettes de Poulet à la Menthe</h3>
+                    <p>Petites brochettes tendres servies avec une sauce au yaourt frais</p>
+                    <div class="price">5 500 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'Brochettes de Poulet à la Menthe', 5500)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PLATS -->
+        <h2 class="section-title">🍖 Les Plats</h2>
+        <div class="menu-grid" id="plats">
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/6dfb87ca-be44-4a8e-b464-4f00afd2cf0b?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=yykJHWxcAwRGmAAKTosgs12OkQMQL4c9pldlOSchebo%3D" alt="Le Capitaine Braisé">
+                <div class="menu-item-content">
+                    <h3>Le Capitaine Braisé "Resticul'Art"</h3>
+                    <p>Filet de capitaine frais, servi avec de l'alloco et une sauce aux oignons confits</p>
+                    <div class="price">12 000 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'Le Capitaine Braisé Resticul\'Art', 12000)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/2d0e6f49-5ff4-4e44-92c8-b4c129d690eb?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=8Xk478KKsNjNfNGdewGO8SakF5v4R2BDXKbb4itviCY%3D" alt="Filet de boeuf au poivre">
+                <div class="menu-item-content">
+                    <h3>Le Filet de Bœuf au Poivre</h3>
+                    <p>Une viande tendre cuite selon votre goût, accompagnée de frites maison et d'une sauce crémeuse</p>
+                    <div class="price">14 500 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'Le Filet de Bœuf au Poivre', 14500)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/774679ba-65df-4217-98e6-b4321c56d25d?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=HLw72O3bfHK1R0NExXxXK6gaswc7NsyVXWOT9KTf/q0%3D" alt="Pâtes aux légumes du marché">
+                <div class="menu-item-content">
+                    <h3>Pâtes aux Légumes du Marché</h3>
+                    <p>Linguine aux légumes croquants, basilic frais et huile d'olive de qualité</p>
+                    <div class="price">8 500 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'Pâtes aux Légumes du Marché', 8500)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/5cba0d36-0a62-4e63-8fbc-c91e2d13b1e2?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=CfIajH9uu0kMpK4eLptTBspAI/C9GZZfkkyAsBKAQrY%3D" alt="Poulet braisé à l'herbe verte">
+                <div class="menu-item-content">
+                    <h3>Poulet Braisé à l'Herbe Douce</h3>
+                    <p>Poulet tendre mariné et grillé avec nos herbes aromatiques spéciales</p>
+                    <div class="price">9 500 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'Poulet Braisé à l\'Herbe Douce', 9500)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DESSERTS & BOISSONS -->
+        <h2 class="section-title">🍰 Desserts & Boissons</h2>
+        <div class="menu-grid" id="desserts">
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/cc117445-3f6b-49d5-aa1c-dbab910dfecf?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=t%2BGtzyf9RdYRW9qIuZpvaMplyyUj8rJHl/wmaGhmbcs%3D" alt="Fondant au chocolat">
+                <div class="menu-item-content">
+                    <h3>Fondant au Chocolat</h3>
+                    <p>Servi avec une boule de glace vanille</p>
+                    <div class="price">4 000 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'Fondant au Chocolat', 4000)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/95622cda-91c0-4ec1-85c5-6363afcf854b?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=eL/MOLtdbKE9eOBraDtBWdLz/BlccjVG2wC/TmZ9HIE%3D" alt="Bissap Signature">
+                <div class="menu-item-content">
+                    <h3>Bissap Signature</h3>
+                    <p>Infusion d'hibiscus faite maison, menthe fraîche et une touche de gingembre</p>
+                    <div class="price">2 500 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'Bissap Signature', 2500)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <img src="https://gensparkstorageprodwest.blob.core.windows.net/personal/6d39ffae-246a-44fb-b3f0-6a738ee9e5ce/upload/default/6e2411e1-63da-432d-ad7e-101ef2543958?se=2026-02-15T16%3A32%3A44Z&sp=r&sv=2025-05-05&sr=b&rsct=application/octet-stream&sig=ckcBVr0YU/BUvxSHaof2SNcYa9VzPfdlM%2BfEim5kUpY%3D" alt="Jus d'ananas Signature">
+                <div class="menu-item-content">
+                    <h3>R'Art Ananas - Cocktail Signature</h3>
+                    <p>Ananas frais, citron vert et un mélange d'épices maison</p>
+                    <div class="price">3 500 FCFA</div>
+                    <div class="quantity-controls">
+                        <div class="quantity-selector">
+                            <button class="btn-qty" onclick="decreaseQty(this)">−</button>
+                            <span class="qty-display">1</span>
+                            <button class="btn-qty" onclick="increaseQty(this)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="addToCart(this, 'R\'Art Ananas - Cocktail Signature', 3500)">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bouton Panier Flottant -->
+    <div class="cart-float" onclick="openCart()">
+        🛒 Mon Panier
+        <span class="cart-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- Modal Panier -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeCart()">&times;</span>
+            <h2>🛒 Mon Panier</h2>
+            <div id="cartItems"></div>
+            <div class="cart-total">
+                <h3>Total: <span id="totalAmount">0</span> FCFA</h3>
+            </div>
+
+            <div id="orderForm">
+                <div class="form-group">
+                    <label>Nom complet *</label>
+                    <input type="text" id="customerName" placeholder="Votre nom" required>
+                </div>
+                <div class="form-group">
+                    <label>Numéro de téléphone *</label>
+                    <input type="tel" id="customerPhone" placeholder="+229 XX XX XX XX" required>
+                </div>
+                <div class="form-group">
+                    <label>Adresse de livraison *</label>
+                    <input type="text" id="customerAddress" placeholder="Votre adresse complète" required>
+                </div>
+                <div class="form-group">
+                    <label>Allergies ou restrictions alimentaires</label>
+                    <textarea id="customerAllergies" placeholder="Précisez vos allergies (optionnel)" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Heure de récupération souhaitée *</label>
+                    <input type="time" id="pickupTime" required>
+                </div>
+                <button class="btn-order" onclick="sendOrder()">📱 Envoyer la commande via WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+
+        function increaseQty(btn) {
+            const qtyDisplay = btn.previousElementSibling;
+            let qty = parseInt(qtyDisplay.textContent);
+            qty++;
+            qtyDisplay.textContent = qty;
+        }
+
+        function decreaseQty(btn) {
+            const qtyDisplay = btn.nextElementSibling;
+            let qty = parseInt(qtyDisplay.textContent);
+            if (qty > 1) {
+                qty--;
+                qtyDisplay.textContent = qty;
+            }
+        }
+
+        function addToCart(btn, itemName, price) {
+            const menuItem = btn.closest('.menu-item-content');
+            const qty = parseInt(menuItem.querySelector('.qty-display').textContent);
+            
+            const existingItem = cart.find(item => item.name === itemName);
+            
+            if (existingItem) {
+                existingItem.quantity += qty;
+            } else {
+                cart.push({
+                    name: itemName,
+                    price: price,
+                    quantity: qty
+                });
+            }
+
+            updateCartBadge();
+            
+            // Animation de confirmation
+            btn.textContent = '✓ Ajouté';
+            btn.style.background = '#4caf50';
+            setTimeout(() => {
+                btn.textContent = 'Ajouter';
+                btn.style.background = '';
+            }, 1000);
+
+            // Réinitialiser la quantité
+            menuItem.querySelector('.qty-display').textContent = '1';
+        }
+
+        function updateCartBadge() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartBadge').textContent = totalItems;
+        }
+
+        function openCart() {
+            displayCartItems();
+            document.getElementById('cartModal').style.display = 'block';
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function displayCartItems() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<div class="empty-cart">Votre panier est vide 🛒</div>';
+                document.getElementById('orderForm').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('orderForm').style.display = 'block';
+            
+            let html = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <h4>${item.name}</h4>
+                            <p>${item.quantity} x ${item.price.toLocaleString()} FCFA = ${itemTotal.toLocaleString()} FCFA</p>
+                        </div>
+                        <button class="btn-remove" onclick="removeFromCart(${index})">Supprimer</button>
+                    </div>
+                `;
+            });
+
+            cartItemsDiv.innerHTML = html;
+            document.getElementById('totalAmount').textContent = total.toLocaleString();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartBadge();
+            displayCartItems();
+        }
+
+        function sendOrder() {
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const address = document.getElementById('customerAddress').value.trim();
+            const allergies = document.getElementById('customerAllergies').value.trim();
+            const pickupTime = document.getElementById('pickupTime').value;
+
+            if (!name || !phone || !address || !pickupTime) {
+                alert('⚠️ Veuillez remplir tous les champs obligatoires (*)');
+                return;
+            }
+
+            if (cart.length === 0) {
+                alert('⚠️ Votre panier est vide !');
+                return;
+            }
+
+            let message = `🍽️ *NOUVELLE COMMANDE - RESTICUL'ART*\n\n`;
+            message += `👤 *Client:* ${name}\n`;
+            message += `📱 *Téléphone:* ${phone}\n`;
+            message += `📍 *Adresse:* ${address}\n`;
+            message += `🕒 *Heure de récupération:* ${pickupTime}\n`;
+            
+            if (allergies) {
+                message += `⚠️ *Allergies/Restrictions:* ${allergies}\n`;
+            }
+            
+            message += `\n📋 *COMMANDE:*\n`;
+            message += `━━━━━━━━━━━━━━━━\n`;
+
+            let total = 0;
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                message += `${index + 1}. *${item.name}*\n`;
+                message += `   Quantité: ${item.quantity} x ${item.price.toLocaleString()} FCFA\n`;
+                message += `   Sous-total: ${itemTotal.toLocaleString()} FCFA\n\n`;
+            });
+
+            message += `━━━━━━━━━━━━━━━━\n`;
+            message += `💰 *MONTANT TOTAL: ${total.toLocaleString()} FCFA*\n\n`;
+            message += `✅ Commande passée via le menu digital`;
+
+            const whatsappNumber = '2290191766106';
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+            
+            window.open(whatsappUrl, '_blank');
+            
+            // Réinitialiser après envoi
+            setTimeout(() => {
+                cart = [];
+                updateCartBadge();
+                closeCart();
+                document.getElementById('customerName').value = '';
+                document.getElementById('customerPhone').value = '';
+                document.getElementById('customerAddress').value = '';
+                document.getElementById('customerAllergies').value = '';
+                document.getElementById('pickupTime').value = '';
+            }, 1000);
+        }
+
+        // Fermer le modal en cliquant à l'extérieur
+        window.onclick = function(event) {
+            const modal = document.getElementById('cartModal');
+            if (event.target == modal) {
+                closeCart();
+            }
+        }
+    </script>
+</body>
+</html>
